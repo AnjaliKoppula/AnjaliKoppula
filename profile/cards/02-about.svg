@@ -33,8 +33,8 @@
     </g><style>@keyframes m3{0%,21.1%{opacity:0;transform:translateY(12px) scale(.96)}23.3%,92%{opacity:1;transform:none}97%,100%{opacity:0}}.m3{animation:m3 18s ease infinite;transform-box:fill-box;transform-origin:left bottom}</style>
     <g class="m3">
       
-      <rect x="92" y="304" width="553.75" height="64" rx="18" fill="#1A212C" stroke="#232A35"/>
-      <text x="109" y="330" class="b" font-size="15" fill="#E6EDF3" font-weight="500">Most recently I shipped Book A Service on yourule.in in a paid,</text><text x="109" y="352" class="b" font-size="15" fill="#E6EDF3" font-weight="500">on-site internship at SolveSystems Lab.</text>
+      <rect x="92" y="304" width="504.25000000000006" height="64" rx="18" fill="#1A212C" stroke="#232A35"/>
+      <text x="109" y="330" class="b" font-size="15" fill="#E6EDF3" font-weight="500">Most recently I shipped Book A Service on yourule.in in a</text><text x="109" y="352" class="b" font-size="15" fill="#E6EDF3" font-weight="500">stipend-based, on-site internship at SolveSystems Lab.</text>
     </g><style>@keyframes m4{0%,27.2%{opacity:0;transform:translateY(12px) scale(.96)}29.4%,92%{opacity:1;transform:none}97%,100%{opacity:0}}.m4{animation:m4 18s ease infinite;transform-box:fill-box;transform-origin:right bottom}</style>
     <g class="m4">
       
