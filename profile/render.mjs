@@ -49,9 +49,10 @@ const chip = (x, y, label, { size = 13, fill = C.peach, color = C.ink, pad = 12,
   return { w, svg: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + size * 0.36}" text-anchor="middle" class="b" font-size="${size}" font-weight="600" fill="${color}">${esc(label)}</text>` }
 }
 
-/* ── 1. header: particle sphere + whoami ── */
-function header() {
-  const W = 900, H = 340, cx = 178, cy = 170, R = 118
+/* ── 1. header: her photo assembles from flying pixels, ringed by her weekly activity ── */
+function header(days) {
+  const W = 900, H = 340, cx = 178, cy = 170, PR = 96
+  const T = 11 // seconds per loop
   const cycle = 12, n = data.roles.length, slot = 100 / n
   const roleCss = data.roles.map((_, i) => {
     const a = (i * slot).toFixed(2), b = (i * slot + slot * 0.55).toFixed(2), c = ((i + 1) * slot - 2).toFixed(2), d = ((i + 1) * slot).toFixed(2)
@@ -59,38 +60,60 @@ function header() {
       @keyframes t${i}{0%,${a}%{transform:translateX(0)}${b}%,100%{transform:translateX(520px)}}
       .role${i}{animation:r${i} ${cycle}s infinite}.cov${i}{animation:t${i} ${cycle}s steps(26,end) infinite}`
   }).join('')
-  // sphere = latitude bands of little squares; each band is an ellipse that spins, so the ball appears to rotate
-  const cols = [C.coral, C.amber, '#FFD9C7', '#E6EDF3', '#7EE2A8', '#FF5E7A', '#9CB8FF']
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const bands = []
-  const lats = 15
-  for (let b = 0; b < lats; b++) {
-    const lat = -Math.PI / 2 + ((b + 0.5) / lats) * Math.PI
-    const r = R * Math.cos(lat), y = R * Math.sin(lat) * 0.92
-    const count = Math.max(8, Math.round(62 * Math.cos(lat)))
-    let sq = ''
-    for (let k = 0; k < count; k++) {
-      const a = (k / count) * Math.PI * 2 + rnd() * 0.4
-      const s = 3.5 + rnd() * 4.5, col = cols[Math.floor(rnd() * cols.length)]
-      const tw = (rnd() * 3).toFixed(2)
-      sq += `<rect class="tw" style="animation-delay:-${tw}s" x="${(Math.cos(a) * r - s / 2).toFixed(1)}" y="${(Math.sin(a) * r - s * 1.5).toFixed(1)}" width="${s.toFixed(1)}" height="${(s * 3).toFixed(1)}" rx="1" fill="${col}"/>`
-    }
-    bands.push(`<g transform="translate(${cx} ${(cy + y).toFixed(1)}) scale(1 .3333)"><g class="spin" style="animation-duration:${(14 + (b % 3) * 2)}s">${sq}</g></g>`)
+
+  // pixel squares sampled from her photo
+  const { n: G, grid } = JSON.parse(fs.readFileSync(path.join(DIR, 'assets/avatar-grid.json'), 'utf8'))
+  const cell = (PR * 2) / G
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  let px = ''
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const X = cx - PR + x * cell, Y = cy - PR + y * cell
+    if (Math.hypot(X + cell / 2 - cx, Y + cell / 2 - cy) > PR - 1) continue
+    const ang = rnd() * Math.PI * 2, dist = 150 + rnd() * 260
+    const dx = Math.round(Math.cos(ang) * dist), dy = Math.round(Math.sin(ang) * dist * 0.7)
+    const delay = (rnd() * 0.9).toFixed(2)
+    px += `<rect class="px" style="--x:${dx}px;--y:${dy}px;animation-delay:${delay}s" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${(cell - 1).toFixed(1)}" height="${(cell - 1).toFixed(1)}" rx="1.2" fill="${grid[y][x]}"/>`
   }
-  const dust = Array.from({ length: 46 }, () => { const a = rnd() * Math.PI * 2, d = R * (1.05 + rnd() * 0.45), s = 1.5 + rnd() * 2.5; return `<rect class="tw" style="animation-delay:-${(rnd() * 3).toFixed(2)}s" x="${(cx + Math.cos(a) * d).toFixed(1)}" y="${(cy + Math.sin(a) * d).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${cols[Math.floor(rnd() * 4)]}"/>` }).join('')
-  const orbitIcons = ['⚛', 'JS', 'N', 'DB'].map((t, i) => {
-    const a = (i / 4) * Math.PI * 2 + 0.6
-    return `<g transform="translate(${(Math.cos(a) * (R + 26)).toFixed(1)} ${(Math.sin(a) * (R + 26)).toFixed(1)})"><circle r="13" fill="#161B22" stroke="${C.line}"/><text y="4.5" text-anchor="middle" class="m" font-size="11" font-weight="700" fill="${[C.coral, C.amber, '#7EE2A8', '#9CB8FF'][i]}">${t}</text></g>`
+
+  // activity ring: one bar per week of her real contributions
+  const weeks = []
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7).reduce((a, d) => a + d.count, 0))
+  const wk = weeks.slice(-52), max = Math.max(1, ...wk)
+  const bars = wk.map((v, i) => {
+    const a = -Math.PI / 2 + (i / wk.length) * Math.PI * 2
+    const len = 5 + (v / max) * 22
+    const r0 = PR + 13
+    const col = v === 0 ? '#2A3342' : v / max < 0.34 ? '#5FBF6F' : v / max < 0.67 ? C.amber : C.coral
+    const x1 = cx + Math.cos(a) * r0, y1 = cy + Math.sin(a) * r0, x2 = cx + Math.cos(a) * (r0 + len), y2 = cy + Math.sin(a) * (r0 + len)
+    return `<line class="bar" style="animation-delay:${(1.2 + i * 0.02).toFixed(2)}s" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>`
   }).join('')
+
+  // tech badges on a dotted orbit (counter-rotated so the labels stay upright)
+  const OR = PR + 52
+  const badges = [['⚛', '#61DAFB'], ['JS', '#F7DF1E'], ['N', '#7EE2A8'], ['DB', '#4DB33D'], ['RN', '#9CB8FF'], ['TS', '#3178C6']].map(([t, col], i, arr) => {
+    const a = (i / arr.length) * Math.PI * 2 - Math.PI / 2
+    const x = cx + Math.cos(a) * OR, y = cy + Math.sin(a) * OR
+    return `<g class="keep" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="#151B24" stroke="${C.line}"/><text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" class="m" font-size="11.5" font-weight="700" fill="${col}">${t}</text></g>`
+  }).join('')
+
   const css = `
-    .spin{animation:spin 16s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-    .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.35}}
-    .orb{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:spin 30s linear infinite}
-    .ring{stroke-dasharray:6 10;animation:dash 6s linear infinite}@keyframes dash{to{stroke-dashoffset:-160}}
-    .glow{animation:glow 4s ease-in-out infinite alternate}@keyframes glow{to{opacity:.55}}
+    .px{opacity:0;animation:px ${T}s cubic-bezier(.2,.8,.2,1) infinite}
+    @keyframes px{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.5)}8%{opacity:1}34%{transform:none;opacity:1}58%{transform:none;opacity:1}66%,100%{transform:none;opacity:0}}
+    .photo{opacity:0;animation:photo ${T}s ease infinite}
+    @keyframes photo{0%,52%{opacity:0}64%,90%{opacity:1}98%,100%{opacity:0}}
+    .scan{opacity:0;animation:scan ${T}s linear infinite}
+    @keyframes scan{0%,50%{opacity:0;transform:translateY(0)}52%{opacity:.9}64%{opacity:.9;transform:translateY(${PR * 2}px)}66%,100%{opacity:0;transform:translateY(${PR * 2}px)}}
+    .bar{transform-box:fill-box;transform-origin:center;opacity:0;animation:bar .5s ease forwards}
+    @keyframes bar{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+    .orbit{transform-origin:${cx}px ${cy}px;animation:spin 40s linear infinite}
+    .keep{animation:spin 40s linear infinite reverse}
+    .arc{transform-origin:${cx}px ${cy}px;animation:spin 9s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .glow{animation:glow 4s ease-in-out infinite alternate}@keyframes glow{to{opacity:.5}}
     .up{opacity:0;animation:up .8s ease forwards}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
     .caret{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
     ${roleCss}`
+
   const facts = data.facts.map((f, i) => `<g class="up" style="animation-delay:${0.9 + i * 0.15}s"><rect x="352" y="${187 + i * 26}" width="9" height="9" rx="2" fill="${[C.coral, C.amber, '#7EE2A8'][i % 3]}"/><text x="370" y="${196 + i * 26}" class="b" font-size="14.5" fill="${C.ink}">${esc(f)}</text></g>`).join('')
   let sx = 352
   const stats = data.stats.map((s, i) => {
@@ -98,18 +121,26 @@ function header() {
     sx += Math.max(84, tw(s.value, 26) + 34); return g
   }).join('')
   const roles = `<g clip-path="url(#rc)">${data.roles.map((r, i) => `<g class="role${i}"><text x="352" y="146" class="m" font-size="18" font-weight="600" fill="${C.amber}">${esc(r)}<tspan class="caret" fill="${C.amber}"> ▌</tspan></text><rect class="cov${i}" x="350" y="126" width="520" height="28" fill="${C.bg}"/></g>`).join('')}</g>`
+
   const body = `${card(W, H)}
   <defs>
     <clipPath id="rc"><rect x="346" y="122" width="520" height="36"/></clipPath>
-    <radialGradient id="halo"><stop offset="0" stop-color="${C.coral}" stop-opacity=".35"/><stop offset=".55" stop-color="${C.amber}" stop-opacity=".12"/><stop offset="1" stop-color="${C.bg}" stop-opacity="0"/></radialGradient>
+    <clipPath id="ph"><circle cx="${cx}" cy="${cy}" r="${PR}"/></clipPath>
+    <radialGradient id="halo"><stop offset="0" stop-color="${C.coral}" stop-opacity=".30"/><stop offset=".6" stop-color="${C.amber}" stop-opacity=".08"/><stop offset="1" stop-color="${C.bg}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="arcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.coral}"/><stop offset=".6" stop-color="${C.amber}"/><stop offset="1" stop-color="#C9E86B"/></linearGradient>
+    <linearGradient id="scang" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${C.amber}" stop-opacity="0"/><stop offset="1" stop-color="${C.amber}" stop-opacity=".9"/></linearGradient>
     <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#1A202A" stroke-width="1"/></pattern>
   </defs>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="21" fill="url(#grid)" opacity=".7"/>
-  <circle class="glow" cx="${cx}" cy="${cy}" r="${R + 60}" fill="url(#halo)"/>
-  ${dust}
-  ${bands.join('')}
-  <ellipse class="ring" cx="${cx}" cy="${cy}" rx="${R + 22}" ry="${R + 4}" transform="rotate(-18 ${cx} ${cy})" fill="none" stroke="${C.amber}" stroke-width="2.4"/>
-  <g class="orb"><g transform="translate(${cx} ${cy})">${orbitIcons}</g></g>
+  <circle class="glow" cx="${cx}" cy="${cy}" r="${PR + 75}" fill="url(#halo)"/>
+  <circle cx="${cx}" cy="${cy}" r="${OR}" fill="none" stroke="#2A3342" stroke-width="1.5" stroke-dasharray="1.5 7" stroke-linecap="round"/>
+  <circle cx="${cx}" cy="${cy}" r="${PR}" fill="#11161E"/>
+  ${bars}
+  <g clip-path="url(#ph)"><image class="photo" href="${img('avatar.jpg')}" x="${cx - PR}" y="${cy - PR}" width="${PR * 2}" height="${PR * 2}" preserveAspectRatio="xMidYMid slice"/>
+  <rect class="scan" x="${cx - PR}" y="${cy - PR - 18}" width="${PR * 2}" height="18" fill="url(#scang)"/></g>
+  ${px}
+  <circle class="arc" cx="${cx}" cy="${cy}" r="${PR + 5}" fill="none" stroke="url(#arcg)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * (PR + 5) * 0.72).toFixed(0)} 999"/>
+  <g class="orbit">${badges}</g>
   <text x="352" y="62" class="m" font-size="14" fill="${C.muted}">~/github <tspan fill="${C.coral}">$</tspan> whoami</text>
   <text x="348" y="112" class="d" font-size="54" font-weight="800" fill="${C.ink}" letter-spacing="-1.5">${esc(data.name)}</text>
   ${roles}
@@ -276,7 +307,7 @@ function certs() {
 }
 
 /* ── 7. contributions (real data from github.com) ── */
-async function contributions() {
+async function loadDays() {
   const cache = path.join(DIR, 'contributions.json')
   let days
   try {
@@ -293,6 +324,10 @@ async function contributions() {
     console.log('  ! using cached contributions:', e.message)
     days = JSON.parse(fs.readFileSync(cache, 'utf8'))
   }
+  return days
+}
+
+function contributions(days) {
   const total = days.reduce((a, d) => a + d.count, 0)
   const active = days.filter((d) => d.count).length
   const byMonth = {}; days.forEach((d) => { const m = d.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + d.count })
@@ -336,7 +371,8 @@ function links() {
 }
 
 console.log('Rendering profile cards…')
-header(); about(); stack(); projects(); journey(); certs()
-await contributions()
+const days = await loadDays()
+header(days); about(); stack(); projects(); journey(); certs()
+contributions(days)
 links()
 console.log('Done →', OUT)
