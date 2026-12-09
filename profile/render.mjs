@@ -12,7 +12,7 @@ const data = JSON.parse(fs.readFileSync(path.join(DIR, 'data.json'), 'utf8'))
 fs.mkdirSync(OUT, { recursive: true })
 
 /* ── palette (same as the portfolio) ── */
-const C = { bg: '#FFF9F5', tint: '#FFEFE7', peach: '#FFE5D9', peach2: '#FFD3C2', coral: '#FF8066', coralD: '#F2664A', ink: '#30221F', muted: '#7A6A66', line: '#F1E2DA', white: '#FFFFFF', code: '#2A1E1B' }
+const C = { bg: '#0D1117', tint: '#10151D', peach: '#1B2230', peach2: '#2A3342', coral: '#FF8066', coralD: '#FF9A6B', amber: '#FFB347', ink: '#E6EDF3', muted: '#8B949E', line: '#232A35', white: '#151B24', code: '#0A0D12' }
 
 /* ── helpers ── */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -49,86 +49,120 @@ const chip = (x, y, label, { size = 13, fill = C.peach, color = C.ink, pad = 12,
   return { w, svg: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + size * 0.36}" text-anchor="middle" class="b" font-size="${size}" font-weight="600" fill="${color}">${esc(label)}</text>` }
 }
 
-/* ── 1. header ── */
+/* ── 1. header: particle sphere + whoami ── */
 function header() {
-  const W = 900, H = 330
+  const W = 900, H = 340, cx = 178, cy = 170, R = 118
   const cycle = 12, n = data.roles.length, slot = 100 / n
   const roleCss = data.roles.map((_, i) => {
     const a = (i * slot).toFixed(2), b = (i * slot + slot * 0.55).toFixed(2), c = ((i + 1) * slot - 2).toFixed(2), d = ((i + 1) * slot).toFixed(2)
     return `@keyframes r${i}{0%,${a}%{opacity:0}${(+a + 0.01).toFixed(2)}%{opacity:1}${c}%{opacity:1}${d}%,100%{opacity:0}}
-      @keyframes t${i}{0%,${a}%{transform:translateX(0)}${b}%,100%{transform:translateX(560px)}}
-      .role${i}{animation:r${i} ${cycle}s infinite}.cov${i}{animation:t${i} ${cycle}s steps(28,end) infinite}`
+      @keyframes t${i}{0%,${a}%{transform:translateX(0)}${b}%,100%{transform:translateX(520px)}}
+      .role${i}{animation:r${i} ${cycle}s infinite}.cov${i}{animation:t${i} ${cycle}s steps(26,end) infinite}`
+  }).join('')
+  // sphere = latitude bands of little squares; each band is an ellipse that spins, so the ball appears to rotate
+  const cols = [C.coral, C.amber, '#FFD9C7', '#E6EDF3', '#7EE2A8', '#FF5E7A', '#9CB8FF']
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const bands = []
+  const lats = 15
+  for (let b = 0; b < lats; b++) {
+    const lat = -Math.PI / 2 + ((b + 0.5) / lats) * Math.PI
+    const r = R * Math.cos(lat), y = R * Math.sin(lat) * 0.92
+    const count = Math.max(8, Math.round(62 * Math.cos(lat)))
+    let sq = ''
+    for (let k = 0; k < count; k++) {
+      const a = (k / count) * Math.PI * 2 + rnd() * 0.4
+      const s = 3.5 + rnd() * 4.5, col = cols[Math.floor(rnd() * cols.length)]
+      const tw = (rnd() * 3).toFixed(2)
+      sq += `<rect class="tw" style="animation-delay:-${tw}s" x="${(Math.cos(a) * r - s / 2).toFixed(1)}" y="${(Math.sin(a) * r - s * 1.5).toFixed(1)}" width="${s.toFixed(1)}" height="${(s * 3).toFixed(1)}" rx="1" fill="${col}"/>`
+    }
+    bands.push(`<g transform="translate(${cx} ${(cy + y).toFixed(1)}) scale(1 .3333)"><g class="spin" style="animation-duration:${(14 + (b % 3) * 2)}s">${sq}</g></g>`)
+  }
+  const dust = Array.from({ length: 46 }, () => { const a = rnd() * Math.PI * 2, d = R * (1.05 + rnd() * 0.45), s = 1.5 + rnd() * 2.5; return `<rect class="tw" style="animation-delay:-${(rnd() * 3).toFixed(2)}s" x="${(cx + Math.cos(a) * d).toFixed(1)}" y="${(cy + Math.sin(a) * d).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${cols[Math.floor(rnd() * 4)]}"/>` }).join('')
+  const orbitIcons = ['⚛', 'JS', 'N', 'DB'].map((t, i) => {
+    const a = (i / 4) * Math.PI * 2 + 0.6
+    return `<g transform="translate(${(Math.cos(a) * (R + 26)).toFixed(1)} ${(Math.sin(a) * (R + 26)).toFixed(1)})"><circle r="13" fill="#161B22" stroke="${C.line}"/><text y="4.5" text-anchor="middle" class="m" font-size="11" font-weight="700" fill="${[C.coral, C.amber, '#7EE2A8', '#9CB8FF'][i]}">${t}</text></g>`
   }).join('')
   const css = `
-    .spin{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
-    .spinr{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite reverse}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .blob{transform-box:fill-box;transform-origin:center;animation:blob 9s ease-in-out infinite alternate}
-    @keyframes blob{to{transform:scale(1.08) rotate(8deg)}}
-    .sq{stroke-dasharray:520;stroke-dashoffset:520;animation:draw 1.6s .6s ease forwards}
-    @keyframes draw{to{stroke-dashoffset:0}}
+    .spin{animation:spin 16s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.35}}
+    .orb{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:spin 30s linear infinite}
+    .ring{stroke-dasharray:6 10;animation:dash 6s linear infinite}@keyframes dash{to{stroke-dashoffset:-160}}
+    .glow{animation:glow 4s ease-in-out infinite alternate}@keyframes glow{to{opacity:.55}}
     .up{opacity:0;animation:up .8s ease forwards}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
     .caret{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
-    .wave{transform-box:fill-box;transform-origin:70% 70%;animation:wave 2.4s ease-in-out infinite}
-    @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
     ${roleCss}`
-  const facts = data.facts.map((f, i) => `<g class="up" style="animation-delay:${0.9 + i * 0.15}s"><circle cx="352" cy="${192 + i * 26}" r="4" fill="${C.coral}"/><text x="366" y="${197 + i * 26}" class="b" font-size="15" fill="${C.ink}">${esc(f)}</text></g>`).join('')
-  let sx = 344
+  const facts = data.facts.map((f, i) => `<g class="up" style="animation-delay:${0.9 + i * 0.15}s"><rect x="352" y="${187 + i * 26}" width="9" height="9" rx="2" fill="${[C.coral, C.amber, '#7EE2A8'][i % 3]}"/><text x="370" y="${196 + i * 26}" class="b" font-size="14.5" fill="${C.ink}">${esc(f)}</text></g>`).join('')
+  let sx = 352
   const stats = data.stats.map((s, i) => {
-    const w = Math.max(88, tw(s.label, 12) + 30)
-    const g = `<g class="up" style="animation-delay:${1.4 + i * 0.12}s"><rect x="${sx}" y="268" width="${w}" height="44" rx="12" fill="${C.white}" stroke="${C.line}"/><text x="${sx + 14}" y="290" class="d" font-size="20" font-weight="800" fill="${C.coralD}">${esc(s.value)}</text><text x="${sx + 14}" y="305" class="b" font-size="11" fill="${C.muted}">${esc(s.label)}</text></g>`
-    sx += w + 10; return g
+    const g = `<g class="up" style="animation-delay:${1.4 + i * 0.12}s"><text x="${sx}" y="300" class="d" font-size="26" font-weight="800" fill="${C.ink}">${esc(s.value)}</text><text x="${sx}" y="318" class="m" font-size="10.5" fill="${C.muted}">${esc(s.label)}</text></g>`
+    sx += Math.max(84, tw(s.value, 26) + 34); return g
   }).join('')
-  const roles = `<g clip-path="url(#rc)">${data.roles.map((r, i) => `<g class="role${i}"><text x="346" y="148" class="m" font-size="19" font-weight="600" fill="${C.coralD}">${esc(r)}</text><rect class="cov${i}" x="344" y="128" width="540" height="28" fill="${C.bg}"/></g>`).join('')}</g>`
-  const orbit = ['⚛', '⬢', '◆', '●'].map((_, i) => { const a = (i / 4) * Math.PI * 2; return `<circle cx="${165 + Math.cos(a) * 128}" cy="${165 + Math.sin(a) * 128}" r="${[7, 5, 6, 4][i]}" fill="${[C.coral, C.peach2, C.coralD, C.ink][i]}"/>` }).join('')
+  const roles = `<g clip-path="url(#rc)">${data.roles.map((r, i) => `<g class="role${i}"><text x="352" y="146" class="m" font-size="18" font-weight="600" fill="${C.amber}">${esc(r)}<tspan class="caret" fill="${C.amber}"> ▌</tspan></text><rect class="cov${i}" x="350" y="126" width="520" height="28" fill="${C.bg}"/></g>`).join('')}</g>`
   const body = `${card(W, H)}
-  <defs><clipPath id="av"><circle cx="165" cy="165" r="92"/></clipPath><clipPath id="rc"><rect x="340" y="124" width="540" height="36"/></clipPath>
-  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="${C.peach2}"/></pattern></defs>
-  <rect x="2" y="2" width="896" height="326" rx="21" fill="url(#dots)" opacity=".55"/>
-  <path class="blob" d="M60 175c0-70 52-128 118-128s122 50 122 120-50 128-118 128S60 245 60 175z" fill="${C.peach}"/>
-  <circle cx="165" cy="165" r="112" fill="none" stroke="${C.coral}" stroke-width="2.5" stroke-dasharray="6 9" class="spin"/>
-  <g class="spinr">${orbit}</g>
-  <circle cx="165" cy="165" r="98" fill="${C.white}"/>
-  <image href="${img('avatar.jpg')}" x="73" y="73" width="184" height="184" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
-  <g transform="translate(232 230)"><circle r="22" fill="${C.white}" stroke="${C.line}"/><text class="wave" x="-11" y="8" font-size="22">👋</text></g>
-  <text x="346" y="58" class="m" font-size="14" fill="${C.muted}">~/github <tspan fill="${C.coralD}">$</tspan> whoami</text>
-  <text x="342" y="110" class="d" font-size="56" font-weight="800" fill="${C.ink}" letter-spacing="-2">${esc(data.name)}</text>
-  <path class="sq" d="M346 122c40-10 70 8 110 0s80-10 120 0 80 8 120-2" fill="none" stroke="${C.coral}" stroke-width="4" stroke-linecap="round"/>
+  <defs>
+    <clipPath id="rc"><rect x="346" y="122" width="520" height="36"/></clipPath>
+    <radialGradient id="halo"><stop offset="0" stop-color="${C.coral}" stop-opacity=".35"/><stop offset=".55" stop-color="${C.amber}" stop-opacity=".12"/><stop offset="1" stop-color="${C.bg}" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#1A202A" stroke-width="1"/></pattern>
+  </defs>
+  <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="21" fill="url(#grid)" opacity=".7"/>
+  <circle class="glow" cx="${cx}" cy="${cy}" r="${R + 60}" fill="url(#halo)"/>
+  ${dust}
+  ${bands.join('')}
+  <ellipse class="ring" cx="${cx}" cy="${cy}" rx="${R + 22}" ry="${R + 4}" transform="rotate(-18 ${cx} ${cy})" fill="none" stroke="${C.amber}" stroke-width="2.4"/>
+  <g class="orb"><g transform="translate(${cx} ${cy})">${orbitIcons}</g></g>
+  <text x="352" y="62" class="m" font-size="14" fill="${C.muted}">~/github <tspan fill="${C.coral}">$</tspan> whoami</text>
+  <text x="348" y="112" class="d" font-size="54" font-weight="800" fill="${C.ink}" letter-spacing="-1.5">${esc(data.name)}</text>
   ${roles}
   ${facts}
+  <line x1="352" y1="266" x2="${W - 40}" y2="266" stroke="${C.line}"/>
   ${stats}
-  <text x="872" y="40" text-anchor="end" class="h" font-size="22" fill="${C.coralD}" transform="rotate(-4 872 40)">hi there!</text>`
-  write('01-header', svg(W, H, css, body, ['display', 'body', 'hand']))
+  <g class="up" style="animation-delay:1.9s"><rect x="${W - 196}" y="22" width="170" height="30" rx="15" fill="#161B22" stroke="${C.line}"/><circle cx="${W - 178}" cy="37" r="4.5" fill="#3FB950"/><text x="${W - 166}" y="42" class="m" font-size="12" fill="${C.ink}">open to opportunities</text></g>`
+  write('01-header', svg(W, H, css, body))
 }
 
-/* ── 2. about (code editor) ── */
+/* ── 2. about: chat-style intro ── */
 function about() {
-  const W = 900, lines = data.about, lh = 30, top = 92, H = top + lines.length * lh + 40
-  const T = 16, per = 0.7
+  const W = 900
+  const msgs = data.chat
+  // layout bubbles
+  let y = 98
+  const T = 18
+  const out = msgs.map((m, i) => {
+    const size = 15, maxW = 520
+    const lines = wrap(m.text, size, maxW)
+    const bw = Math.min(maxW, Math.max(...lines.map((l) => tw(l, size)))) + 34, bh = lines.length * 22 + 20
+    const me = m.from !== 'visitor'
+    const x = me ? 92 : W - 40 - bw
+    const start = 0.5 + i * 1.1, s = (start / T) * 100, e = ((start + 0.4) / T) * 100
+    const g = `<style>@keyframes m${i}{0%,${s.toFixed(1)}%{opacity:0;transform:translateY(12px) scale(.96)}${e.toFixed(1)}%,92%{opacity:1;transform:none}97%,100%{opacity:0}}.m${i}{animation:m${i} ${T}s ease infinite;transform-box:fill-box;transform-origin:${me ? 'left' : 'right'} bottom}</style>
+    <g class="m${i}">
+      ${me && (i === 0 || msgs[i - 1].from === 'visitor') ? `<clipPath id="ca${i}"><circle cx="58" cy="${y + bh - 18}" r="18"/></clipPath><image href="${img('avatar.jpg')}" x="40" y="${y + bh - 36}" width="36" height="36" clip-path="url(#ca${i})"/>` : ''}
+      <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="18" fill="${me ? '#1A212C' : C.coral}" stroke="${me ? C.line : 'none'}"/>
+      ${lines.map((l, k) => `<text x="${x + 17}" y="${y + 26 + k * 22}" class="b" font-size="${size}" fill="${me ? C.ink : '#1B0F0C'}" font-weight="${me ? 500 : 700}">${esc(l)}</text>`).join('')}
+    </g>`
+    const avY = y + bh - 36
+    y += bh + 12
+    return { g, avY, me }
+  })
+  const H = y + 64
+  const typingStart = 0.5 + msgs.length * 1.1
+  const ts = (typingStart / T) * 100
   const css = `
-    .ln{opacity:.35}
-    ${lines.map((l, i) => {
-      const s = ((0.6 + i * per) / T) * 100, e = ((0.6 + i * per + per * 0.9) / T) * 100
-      return `@keyframes ty${i}{0%,${s.toFixed(2)}%{transform:translateX(0)}${e.toFixed(2)}%,90%{transform:translateX(830px)}96%,100%{transform:translateX(0)}}.ty${i}{animation:ty${i} ${T}s steps(30,end) infinite}`
-    }).join('')}
-    .caret{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
-    .note{animation:bob 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes bob{to{transform:translateY(-6px) rotate(-2deg)}}`
-  const color = (k) => (k === 'const' ? '#FF9E85' : k.trim() ? '#FFD3C2' : '#F5E9E4')
-  const rows = lines.map(([k, v], i) => {
-    const y = top + i * lh
-    const val = v.replace(/"([^"]*)"/g, '\u0001$1\u0002')
-    const parts = val.split(/(\u0001[^\u0002]*\u0002)/).map((p) => p.startsWith('\u0001') ? `<tspan fill="#9BE0A8">"${esc(p.slice(1, -1))}"</tspan>` : esc(p)).join('')
-    return `<text x="70" y="${y}" class="m ln" font-size="14" fill="#F5E9E4" text-anchor="end">${i + 1}</text>
-      <text x="92" y="${y}" class="m" font-size="16" fill="#F5E9E4"><tspan fill="${color(k)}" font-weight="700">${esc(k)}</tspan>${parts}</text>
-      <g clip-path="url(#ed)"><rect class="ty${i}" x="88" y="${y - 20}" width="790" height="28" fill="${C.code}"/></g>`
-  }).join('')
-  const body = `${card(W, H, C.code)}
-  <defs><clipPath id="ed" clipPathUnits="userSpaceOnUse"><rect x="84" y="50" width="${W - 100}" height="${H - 60}"/></clipPath></defs>
-  <rect x="1" y="1" width="${W - 2}" height="48" rx="22" fill="#3A2A26"/><rect x="1" y="30" width="${W - 2}" height="20" fill="#3A2A26"/>
-  <circle cx="30" cy="25" r="7" fill="${C.coral}"/><circle cx="52" cy="25" r="7" fill="${C.peach2}"/><circle cx="74" cy="25" r="7" fill="#F5E9E4"/>
-  <rect x="104" y="12" width="168" height="38" rx="10" fill="${C.code}"/><text x="122" y="37" class="m" font-size="14" fill="#F5E9E4">about-anjali.js</text>
-  ${rows}
-  <g class="note"><rect x="${W - 230}" y="${H - 70}" width="200" height="44" rx="14" fill="${C.coral}"/><text x="${W - 130}" y="${H - 42}" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="${C.white}">npm run hire-me ✦</text></g>`
+    .dotty{animation:dotty 1.2s ease-in-out infinite}@keyframes dotty{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+    .typing{opacity:0;animation:typing ${T}s ease infinite}@keyframes typing{0%,${ts.toFixed(1)}%{opacity:0}${(ts + 2).toFixed(1)}%,92%{opacity:1}97%,100%{opacity:0}}
+    .live{animation:live 2s ease-in-out infinite}@keyframes live{50%{opacity:.4}}`
+  const body = `${card(W, H)}
+  <rect x="1" y="1" width="${W - 2}" height="64" rx="22" fill="#151A22"/><rect x="1" y="44" width="${W - 2}" height="22" fill="#151A22"/>
+  <line x1="1" y1="65" x2="${W - 1}" y2="65" stroke="${C.line}"/>
+  <defs><clipPath id="hd"><circle cx="48" cy="33" r="18"/></clipPath></defs>
+  <image href="${img('avatar.jpg')}" x="30" y="15" width="36" height="36" clip-path="url(#hd)"/>
+  <circle class="live" cx="62" cy="47" r="5" fill="#3FB950" stroke="#151A22" stroke-width="2"/>
+  <text x="80" y="30" class="d" font-size="16" font-weight="800" fill="${C.ink}">${esc(data.name)}</text>
+  <text x="80" y="48" class="m" font-size="11.5" fill="#3FB950">online · usually replies in a commit</text>
+  <text x="${W - 36}" y="38" text-anchor="end" class="m" font-size="11" fill="${C.muted}" letter-spacing="2">ABOUT ME</text>
+  ${out.map((o) => o.g).join('')}
+  <g class="typing"><rect x="92" y="${y}" width="74" height="40" rx="20" fill="#1A212C" stroke="${C.line}"/>
+  ${[0, 1, 2].map((k) => `<circle class="dotty" style="animation-delay:${k * 0.18}s" cx="${114 + k * 15}" cy="${y + 20}" r="4.5" fill="${C.muted}"/>`).join('')}</g>`
   write('02-about', svg(W, H, css, body))
 }
 
@@ -177,7 +211,7 @@ function projects() {
     const body = `${card(W, H, C.white)}
     <defs><clipPath id="s${i}"><rect x="18" y="44" width="182" height="188" rx="12"/></clipPath>
     <linearGradient id="g${i}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <rect x="18" y="18" width="182" height="214" rx="12" fill="${C.peach}"/>
+    <rect x="18" y="18" width="182" height="214" rx="12" fill="${C.peach}"/><rect x="1" y="1" width="6" height="${H - 2}" rx="3" fill="${[C.coral, C.amber, '#7EE2A8', '#9CB8FF', C.coral, C.amber][i]}"/>
     <circle cx="32" cy="31" r="4.5" fill="${C.coral}"/><circle cx="46" cy="31" r="4.5" fill="${C.white}"/><circle cx="60" cy="31" r="4.5" fill="${C.white}"/>
     <g clip-path="url(#s${i})"><image href="${img(p.file + '.jpg')}" x="18" y="44" width="182" height="188" preserveAspectRatio="xMidYMin slice"/><rect class="shine" x="18" y="44" width="120" height="188" fill="url(#g${i})"/></g>
     <g class="up" style="animation-delay:.1s"><rect x="216" y="22" width="34" height="22" rx="11" fill="${C.peach}"/><text x="233" y="37" text-anchor="middle" class="d" font-size="12" font-weight="800" fill="${C.coralD}">0${i + 1}</text>
@@ -267,13 +301,13 @@ async function contributions() {
   const W = 900, H = 250, cell = 12, gapc = 3, y0 = 84
   const first = new Date(days[0].date + 'T00:00:00Z').getUTCDay()
   const cols = Math.ceil((days.length + first) / 7), x0 = Math.round((W - cols * (cell + gapc) + gapc) / 2)
-  const fills = [C.peach, '#FFC2AE', '#FF9E85', C.coral, C.coralD]
+  const fills = ['#161B22', '#5C2B22', '#A8452F', C.coral, C.amber]
   const cells = days.map((d, i) => {
     const idx = i + first, col = Math.floor(idx / 7), row = idx % 7
     return `<rect class="c" style="animation-delay:${(col * 0.035 + row * 0.02).toFixed(2)}s" x="${x0 + col * (cell + gapc)}" y="${y0 + row * (cell + gapc)}" width="${cell}" height="${cell}" rx="3" fill="${fills[d.count ? Math.max(1, d.level) : 0]}"/>`
   }).join('')
-  const css = `.c{transform-box:fill-box;transform-origin:center;opacity:0;animation:pop .45s ease forwards}
-    @keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+  const css = `.c{opacity:0;animation:drop .5s cubic-bezier(.3,1.5,.5,1) forwards}
+    @keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
     .up{opacity:0;animation:up .7s 1.8s ease forwards}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`
   const body = `${card(W, H)}
   <text x="${x0}" y="46" class="d" font-size="24" font-weight="800" fill="${C.ink}">${total} contributions <tspan fill="${C.coralD}">in the last year</tspan></text>
@@ -293,7 +327,7 @@ function links() {
     const body = `<defs><clipPath id="k"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="28"/></clipPath><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="28" fill="${i === 0 ? C.coral : C.white}" stroke="${i === 0 ? C.coral : C.peach2}" stroke-width="2"/>
     <g clip-path="url(#k)"><rect class="sh" x="0" y="0" width="80" height="${H}" fill="url(#g)"/></g>
-    <text x="${W / 2}" y="35" text-anchor="middle" class="d" font-size="18" font-weight="800" fill="${i === 0 ? C.white : C.ink}">${esc(l.label)} ↗</text>`
+    <text x="${W / 2}" y="35" text-anchor="middle" class="d" font-size="18" font-weight="800" fill="${i === 0 ? '#1B0F0C' : C.ink}">${esc(l.label)} ↗</text>`
     write(`08-link-${l.file}`, svg(W, H, css, body, ['display']))
   })
   const W = 900, H = 70

@@ -9,31 +9,31 @@
     .up{opacity:0;animation:up .7s ease forwards}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
     .walk{animation:walk 7s ease-in-out infinite alternate}@keyframes walk{from{transform:translateX(0)}to{transform:translateX(621px)}}
     .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}@keyframes pulse{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}</style>
-<rect x="1" y="1" width="898" height="278" rx="22" fill="#FFF9F5" stroke="#F1E2DA" stroke-width="2"/>
-  <text x="36" y="46" class="d" font-size="24" font-weight="800" fill="#30221F">The story so far</text>
-  <line x1="139.5" y1="112" x2="760.5" y2="112" stroke="#FFD3C2" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+<rect x="1" y="1" width="898" height="278" rx="22" fill="#0D1117" stroke="#232A35" stroke-width="2"/>
+  <text x="36" y="46" class="d" font-size="24" font-weight="800" fill="#E6EDF3">The story so far</text>
+  <line x1="139.5" y1="112" x2="760.5" y2="112" stroke="#2A3342" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
   <line class="road" x1="139.5" y1="112" x2="760.5" y2="112" stroke="#FF8066" stroke-width="4" stroke-linecap="round"/>
   <circle class="pulse" cx="139.5" cy="112" r="12" fill="#FF8066"/><circle class="dot" style="animation-delay:0.4s" cx="139.5" cy="112" r="11" fill="#FF8066" stroke="#FF8066" stroke-width="4"/>
       <g class="up" style="animation-delay:0.55s" text-anchor="middle">
-        <text x="139.5" y="80" class="h" font-size="21" fill="#F2664A">May – Jul 2026</text>
-        <text x="139.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#30221F">Full Stack Developer</text><text x="139.5" y="176" class="d" font-size="15.5" font-weight="800" fill="#30221F">Intern</text>
-        <text x="139.5" y="202" class="b" font-size="14" font-weight="700" fill="#30221F">SolveSystems Lab</text>
-        <text x="139.5" y="222" class="b" font-size="12.5" fill="#7A6A66">Paid · on-site · yourule.in</text></g><circle class="dot" style="animation-delay:0.8500000000000001s" cx="346.5" cy="112" r="11" fill="#FFFFFF" stroke="#FF8066" stroke-width="4"/>
+        <text x="139.5" y="80" class="h" font-size="21" fill="#FF9A6B">May – Jul 2026</text>
+        <text x="139.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">Full Stack Developer</text><text x="139.5" y="176" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">Intern</text>
+        <text x="139.5" y="202" class="b" font-size="14" font-weight="700" fill="#E6EDF3">SolveSystems Lab</text>
+        <text x="139.5" y="222" class="b" font-size="12.5" fill="#8B949E">Paid · on-site · yourule.in</text></g><circle class="dot" style="animation-delay:0.8500000000000001s" cx="346.5" cy="112" r="11" fill="#151B24" stroke="#FF8066" stroke-width="4"/>
       <g class="up" style="animation-delay:1s" text-anchor="middle">
-        <text x="346.5" y="80" class="h" font-size="21" fill="#F2664A">Jun 2025</text>
-        <text x="346.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#30221F">Front-End Web Dev</text><text x="346.5" y="176" class="d" font-size="15.5" font-weight="800" fill="#30221F">Intern</text>
-        <text x="346.5" y="202" class="b" font-size="14" font-weight="700" fill="#30221F">Genius Tech</text>
-        <text x="346.5" y="222" class="b" font-size="12.5" fill="#7A6A66">Responsive UIs</text></g><circle class="dot" style="animation-delay:1.3s" cx="553.5" cy="112" r="11" fill="#FFFFFF" stroke="#FF8066" stroke-width="4"/>
+        <text x="346.5" y="80" class="h" font-size="21" fill="#FF9A6B">Jun 2025</text>
+        <text x="346.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">Front-End Web Dev</text><text x="346.5" y="176" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">Intern</text>
+        <text x="346.5" y="202" class="b" font-size="14" font-weight="700" fill="#E6EDF3">Genius Tech</text>
+        <text x="346.5" y="222" class="b" font-size="12.5" fill="#8B949E">Responsive UIs</text></g><circle class="dot" style="animation-delay:1.3s" cx="553.5" cy="112" r="11" fill="#151B24" stroke="#FF8066" stroke-width="4"/>
       <g class="up" style="animation-delay:1.45s" text-anchor="middle">
-        <text x="553.5" y="80" class="h" font-size="21" fill="#F2664A">2025</text>
-        <text x="553.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#30221F">Full Stack Program</text>
-        <text x="553.5" y="182" class="b" font-size="14" font-weight="700" fill="#30221F">SkillEcted</text>
-        <text x="553.5" y="202" class="b" font-size="12.5" fill="#7A6A66">Virtual experience</text></g><circle class="dot" style="animation-delay:1.75s" cx="760.5" cy="112" r="11" fill="#FFFFFF" stroke="#FF8066" stroke-width="4"/>
+        <text x="553.5" y="80" class="h" font-size="21" fill="#FF9A6B">2025</text>
+        <text x="553.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">Full Stack Program</text>
+        <text x="553.5" y="182" class="b" font-size="14" font-weight="700" fill="#E6EDF3">SkillEcted</text>
+        <text x="553.5" y="202" class="b" font-size="12.5" fill="#8B949E">Virtual experience</text></g><circle class="dot" style="animation-delay:1.75s" cx="760.5" cy="112" r="11" fill="#151B24" stroke="#FF8066" stroke-width="4"/>
       <g class="up" style="animation-delay:1.9s" text-anchor="middle">
-        <text x="760.5" y="80" class="h" font-size="21" fill="#F2664A">2023 – 2027</text>
-        <text x="760.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#30221F">B.Tech, Computer</text><text x="760.5" y="176" class="d" font-size="15.5" font-weight="800" fill="#30221F">Science</text>
-        <text x="760.5" y="202" class="b" font-size="14" font-weight="700" fill="#30221F">RGUKT Basar</text>
-        <text x="760.5" y="222" class="b" font-size="12.5" fill="#7A6A66">CGPA 8.35 · tuition-free</text></g>
-  <g class="walk"><circle cx="139.5" cy="112" r="5" fill="#30221F"/></g>
-  <text x="864" y="260" text-anchor="end" class="b" font-size="12" fill="#7A6A66">newest first · certificates &amp; documents on the portfolio</text>
+        <text x="760.5" y="80" class="h" font-size="21" fill="#FF9A6B">2023 – 2027</text>
+        <text x="760.5" y="156" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">B.Tech, Computer</text><text x="760.5" y="176" class="d" font-size="15.5" font-weight="800" fill="#E6EDF3">Science</text>
+        <text x="760.5" y="202" class="b" font-size="14" font-weight="700" fill="#E6EDF3">RGUKT Basar</text>
+        <text x="760.5" y="222" class="b" font-size="12.5" fill="#8B949E">CGPA 8.35 · tuition-free</text></g>
+  <g class="walk"><circle cx="139.5" cy="112" r="5" fill="#E6EDF3"/></g>
+  <text x="864" y="260" text-anchor="end" class="b" font-size="12" fill="#8B949E">newest first · certificates &amp; documents on the portfolio</text>
 </svg>

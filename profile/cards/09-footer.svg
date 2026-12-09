@@ -3,5 +3,5 @@
   .d{font-family:'Bri',system-ui,sans-serif}.b{font-family:'DM',system-ui,sans-serif}.h{font-family:'Cav',cursive}
   .m{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
   @media (prefers-reduced-motion: reduce){*{animation:none!important}}.beat{transform-box:fill-box;transform-origin:center;animation:beat 1.4s ease-in-out infinite}@keyframes beat{15%,45%{transform:scale(1.25)}30%{transform:scale(1)}}</style>
-<text x="450" y="44" text-anchor="middle" class="h" font-size="28" fill="#F2664A">thanks for stopping by <tspan class="beat">♥</tspan> let's build something together</text>
+<text x="450" y="44" text-anchor="middle" class="h" font-size="28" fill="#FF9A6B">thanks for stopping by <tspan class="beat">♥</tspan> let's build something together</text>
 </svg>

@@ -6,5 +6,5 @@
 <defs><clipPath id="k"><rect x="1" y="1" width="208" height="54" rx="28"/></clipPath><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <rect x="1" y="1" width="208" height="54" rx="28" fill="#FF8066" stroke="#FF8066" stroke-width="2"/>
     <g clip-path="url(#k)"><rect class="sh" x="0" y="0" width="80" height="56" fill="url(#g)"/></g>
-    <text x="105" y="35" text-anchor="middle" class="d" font-size="18" font-weight="800" fill="#FFFFFF">Portfolio ↗</text>
+    <text x="105" y="35" text-anchor="middle" class="d" font-size="18" font-weight="800" fill="#1B0F0C">Portfolio ↗</text>
 </svg>
