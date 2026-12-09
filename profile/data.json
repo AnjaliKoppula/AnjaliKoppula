@@ -1,0 +1,63 @@
+{
+  "username": "AnjaliKoppula",
+  "name": "Anjali Koppula",
+  "roles": ["Full-stack developer", "React · Node.js · MongoDB", "I build for real users"],
+  "facts": [
+    "B.Tech CSE · RGUKT Basar · Class of 2027",
+    "Full Stack Intern @ SolveSystems Lab (yourule.in)",
+    "Hackathons: SIH · Odoo"
+  ],
+  "stats": [
+    { "value": "6", "label": "projects" },
+    { "value": "2", "label": "internships" },
+    { "value": "8.35", "label": "CGPA" },
+    { "value": "5", "label": "certificates" }
+  ],
+  "portfolio": "https://anjali-koppula.vercel.app",
+  "about": [
+    ["const", " anjali = {"],
+    ["  role", ": \"Full-stack developer\","],
+    ["  studying", ": \"B.Tech CSE @ RGUKT Basar (2027)\","],
+    ["  shipped", ": \"Book A Service on yourule.in\","],
+    ["  stack", ": [\"React\", \"Node.js\", \"Express\", \"MongoDB\"],"],
+    ["  learning", ": \"system design & clean APIs\","],
+    ["  offline", ": [\"chess\", \"sudoku\", \"Hope House\"],"],
+    ["", "};"]
+  ],
+  "stack": [
+    { "label": "Languages", "items": ["Java", "JavaScript", "TypeScript", "Python", "C"] },
+    { "label": "Frontend", "items": ["React", "React Native", "Expo", "HTML", "CSS", "Tailwind"] },
+    { "label": "Backend", "items": ["Node.js", "Express.js", "REST APIs", "JWT", "PHP"] },
+    { "label": "Data & tools", "items": ["MongoDB", "MySQL", "PostgreSQL", "Git", "GitHub", "Postman"] }
+  ],
+  "projects": [
+    { "file": "delulu", "title": "DELULU", "tag": "AI hiring platform", "text": "Recruiter dashboards and candidate rankings built from GitHub, LinkedIn and LeetCode evidence.", "tech": ["React", "PostgreSQL"], "url": "https://intelli-hire-eta.vercel.app" },
+    { "file": "hostel", "title": "Hostel Management", "tag": "Mobile app · team of 3", "text": "QR gate passes, complaints with photos, rooms and fees for five roles.", "tech": ["React Native", "Node.js", "MongoDB"], "url": "https://anjali-koppula.vercel.app/#work" },
+    { "file": "campus2career", "title": "Campus2Career", "tag": "Careers platform", "text": "Jobs, AI mock interviews, Q&A forum and calendar for students.", "tech": ["React", "Express", "MongoDB"], "url": "https://miniprojectfrontend.vercel.app" },
+    { "file": "stackit", "title": "StackIt", "tag": "Odoo Hackathon", "text": "Community Q&A with a rich-text editor, voting, tags and trending.", "tech": ["React", "Node.js", "MongoDB"], "url": "https://youtu.be/g2gZNboYJR0" },
+    { "file": "greencart", "title": "GreenCart", "tag": "Grocery e-commerce", "text": "Store, product pages, cart and a seller dashboard for stock.", "tech": ["React", "Tailwind"], "url": "https://green-cart-nu-swart.vercel.app" },
+    { "file": "reserve", "title": "ReServe", "tag": "Food donation", "text": "Donors post surplus food, volunteers claim pickups, admins track it all.", "tech": ["React", "MongoDB"], "url": "https://anjali-koppula.vercel.app/#work" }
+  ],
+  "journey": [
+    { "when": "May – Jul 2026", "title": "Full Stack Developer Intern", "org": "SolveSystems Lab", "note": "Paid · on-site · yourule.in" },
+    { "when": "Jun 2025", "title": "Front-End Web Dev Intern", "org": "Genius Tech", "note": "Responsive UIs" },
+    { "when": "2025", "title": "Full Stack Program", "org": "SkillEcted", "note": "Virtual experience" },
+    { "when": "2023 – 2027", "title": "B.Tech, Computer Science", "org": "RGUKT Basar", "note": "CGPA 8.35 · tuition-free" }
+  ],
+  "certs": [
+    "HackerRank · Java (Basic)",
+    "Great Learning · OOPs in Java",
+    "GeeksforGeeks · Full Stack Bootcamp",
+    "SolveSystems Lab · Internship",
+    "Genius Tech · Front-End Internship",
+    "LetsUpgrade · Netflix Clone (HTML & CSS)",
+    "Odoo Hackathon · Participant",
+    "SIH Internal Hackathon · Participant"
+  ],
+  "links": [
+    { "file": "portfolio", "label": "Portfolio", "url": "https://anjali-koppula.vercel.app" },
+    { "file": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/anjali-koppula/" },
+    { "file": "email", "label": "Email", "url": "mailto:anjalikoppula767@gmail.com" },
+    { "file": "resume", "label": "Résumé", "url": "https://anjali-koppula.vercel.app/Anjali_Koppula_Resume.pdf" }
+  ]
+}
